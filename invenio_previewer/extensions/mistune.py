@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2015-2025 CERN.
+# SPDX-FileCopyrightText: 2015-2026 CERN.
 # SPDX-License-Identifier: MIT
 
 """Markdown rendering using mistune library."""
@@ -34,7 +34,10 @@ def render(file):
 
 def can_preview(file):
     """Determine if file can be previewed."""
-    return file.is_local() and file.has_extensions(".md")
+    max_file_size = current_app.config.get(
+        "PREVIEWER_MAX_FILE_SIZE_BYTES", 1 * 1024 * 1024
+    )
+    return file.is_local() and file.has_extensions(".md") and file.size <= max_file_size
 
 
 def preview(file):
@@ -48,6 +51,10 @@ def preview(file):
             js_bundles=current_previewer.js_bundles,
             css_bundles=current_previewer.css_bundles,
         )
-    except Exception as e:
-        current_app.logger.exception(str(e))
-        return render_template("invenio_previewer/default.html")
+    except Exception:
+        return render_template(
+            "invenio_previewer/default.html",
+            file=file,
+            js_bundles=current_previewer.js_bundles,
+            css_bundles=current_previewer.css_bundles,
+        )

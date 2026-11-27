@@ -86,11 +86,13 @@ def preview(file):
             js_bundles=current_previewer.js_bundles + ["geojson_js.js"],
             css_bundles=["geojson_css.css"],
         )
-    else:
-        return render_template(
-            "invenio_previewer/json_prismjs.html",
-            file=file,
-            content=render(file),
-            js_bundles=current_previewer.js_bundles + ["prism_js.js"],
-            css_bundles=["prism_css.css"],
-        )
+    
+    isROC = file.filename.endswith('ro-crate-metadata.json')
+    return render_template(
+        "invenio_previewer/json_prismjs.html",
+        file=file,
+        isROC=isROC,
+        content=render(file),
+        js_bundles=current_previewer.js_bundles + ["prism_js.js"],
+        css_bundles=["prism_css.css"],
+    )
